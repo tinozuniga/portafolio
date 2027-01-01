@@ -54,7 +54,8 @@ h1{font:700 clamp(5.7rem,8.6vw,9.68rem)/.98 Montserrat,Arial,sans-serif;letter-s
 .titular h2{letter-spacing:-.045em;font-size:clamp(1.32rem,2.14vw,2.28rem);line-height:1.035;text-wrap:balance}
 .larga h2{font-size:clamp(1.12rem,1.75vw,1.9rem);letter-spacing:-.035em;line-height:1.08;text-wrap:initial}
 .bandeja{position:relative;min-width:0}
-.ventana{overflow:hidden;touch-action:pan-y pinch-zoom;position:relative;cursor:grab;outline:none;padding:clamp(22px,2.1vw,38px) 0}
+.ventana{overflow:hidden;touch-action:pan-y;touch-action:pan-y pinch-zoom;-webkit-user-select:none;position:relative;cursor:grab;outline:none;padding:clamp(22px,2.1vw,38px) 0}
+.con-scroll .ficha{touch-action:pan-y;touch-action:pan-y pinch-zoom;-webkit-touch-callout:none}
 .con-scroll .ventana{mask-image:linear-gradient(to right,black 0%,#000 94%,transparent 100%)}
 .pista{position:relative;display:flex;gap:var(--gap);will-change:transform;user-select:none}
 .ficha{flex:none;display:block;text-align:left;border-radius:clamp(9px,.83vw,16px);aspect-ratio:1.9;background:#281f19;position:relative;overflow:hidden;isolation:isolate;transition:transform .25s ease,box-shadow .25s ease;transform-origin:center center;box-shadow:inset 0 0 0 1px #fff2}
@@ -1235,6 +1236,17 @@ body .visor #indice-pdf{border-radius:9px;color:var(--oro)}
  .ficha[data-key=recoar]>img{object-position:center}
 }
 .hero-arte{width:100%;display:block;cursor:zoom-in}
+.invitacion p{max-width:54ch;text-wrap:balance}
+.invitacion p span{display:block;font-weight:700;color:var(--oro)}
+.spot-externo{display:grid;position:relative;isolation:isolate;place-items:end center;background:#100e0d;overflow:hidden;min-height:148px}
+.spot-externo img,.spot-externo .boton{grid-area:1/1}
+.spot-externo img{display:block;width:100%;height:auto;align-self:center}
+.spot-externo:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 32%,#0d0807a8 100%);pointer-events:none}
+.spot-externo .boton{position:relative;z-index:1;gap:.58em;margin-bottom:clamp(15px,3vw,31px);padding:12px 18px;box-shadow:0 3px 25px #0a04028c}
+.spot-externo .boton svg{width:1.07em;height:1.07em;flex:none}
+.spot-externo:is(:hover,:focus-visible) .boton{box-shadow:0 4px 25px #ff9f3761;transform:translateY(-2px)}
+.spot-externo:focus-visible{outline-offset:-4px}
+@media(max-width:365px){.spot-externo .boton{font-size:.9rem}}
 </style></head>
 <body>
 <a class="saltar" href="#proyectos">Ir a los proyectos</a>
@@ -1299,7 +1311,7 @@ body .visor #indice-pdf{border-radius:9px;color:var(--oro)}
   <div class="marco pie">
     <div class="invitacion">
       <div id="contador" class="visitas" hidden><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M2 12s3.4-7 10-7 10 7 10 7-3.4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><b></b><span></span></div>
-      <p>Ya conoces algunas de mis historias. Me encantaría escuchar la tuya.</p>
+      <p>Estas son algunas de las historias que he ayudado a contar. <span>La siguiente podría ser la tuya.</span></p>
     </div>
     <h2>Hablemos<span>.</span></h2>
     <div class="contactos">
@@ -2362,9 +2374,15 @@ function rotulo(p){
   const etiqueta=p.serie?'Portadas':p.base==='yachay'?(p.titulo.includes('aniversario')?'20.º aniversario':'Convocatoria'):'Publicaciones';
   return '<span class="rotulo" aria-hidden="true"><span>Yachay</span><small>'+etiqueta+'</small></span>';
 }
+// Cambia a false si YouTube autoriza la inserción de este spot.
+const cayapEnYouTube = true;
+const abrirFuera=p=>cayapEnYouTube && p.video==='YEvG54Pkegc';
 function cabeceraDeFicha(p,solicitado=false){
-
-
+  if(abrirFuera(p)){
+    return '<a class="spot-externo" href="https://www.youtube.com/watch?v='+p.video+'" target="_blank" rel="noopener noreferrer" aria-label="Ver spot de Café Cayap en YouTube (se abre en otra pestaña)">'+
+      '<img width="940" height="430" src="'+fondosReales.kayap+'" alt="">'+
+      '<span class="boton"><svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M4 3.5Q4 2 5.5 2.7L17 9Q18.7 10 17 11L5.5 17.3Q4 18 4 16.5Z"/></svg>Ver spot en YouTube'+icono('nueva')+'</span></a>';
+  }
   if(p.documento)return '<figure class="foto pliego">'+papeles(p.documento)+'</figure>';
   if(p.video && (!p.aPedido||solicitado) && /^https?:$/.test(location.protocol)){
     const host='www.youtube-nocookie.com';
@@ -2381,6 +2399,7 @@ function cabeceraDeFicha(p,solicitado=false){
     (p.portada==='canchas'?'':'<figcaption>Portada referencial · IA</figcaption>')+'</figure>';
 }
 function recursosDeFicha(p){
+  if(abrirFuera(p))return '';
   if(p.video){
     const local=!/^https?:$/.test(location.protocol);
     const enlace='<a class="externo" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v='+p.video+'">'+(local?'Ver video en YouTube':'Abrir en YouTube')+icono('nueva')+'</a>';
@@ -2464,7 +2483,7 @@ function crearFila([cat,lista],i){
       const b=document.createElement('button');
       b.className='ficha';b.style.width=ancho+'px';
       b.innerHTML='<img draggable="false" alt=""><span class="nombre"><span></span><span class="ver" aria-hidden="true">Ver proyecto</span></span>';
-      b.onclick=()=>{if(!suprimir)abrir(b.dataset.key)};
+      b.onclick=ev=>{if(!suprimir||ev.detail===0)abrir(b.dataset.key)};
       b.addEventListener('keydown',ev=>{
         if(activo&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')){
           ev.preventDefault();mover(ev.key==='ArrowLeft'?-1:1,true)
@@ -2527,28 +2546,37 @@ function crearFila([cat,lista],i){
   controles.children[0].onclick=()=>mover(-1);
   controles.children[1].onclick=()=>mover(1);
   ventana.addEventListener('pointerdown',ev=>{
+    if(!ev.isPrimary||ev.button!==0)return;
     suprimir=false;
-    if(!activo||!ev.isPrimary||ev.button!==0)return;
+    if(!activo)return;
     cancelAnimationFrame(raf);raf=0;clearTimeout(timer);
-    arrastre={id:ev.pointerId,start:ev.clientX,y:ev.clientY,x}
+    arrastre={id:ev.pointerId,start:ev.clientX,y:ev.clientY,t:ev.timeStamp,x}
   });
   ventana.addEventListener('pointermove',ev=>{
     if(!arrastre||ev.pointerId!==arrastre.id)return;
     const distancia=arrastre.start-ev.clientX;
     if(!suprimir){
-      if(Math.abs(distancia)<6||Math.abs(distancia)<Math.abs(ev.clientY-arrastre.y))return;
-      ventana.setPointerCapture(ev.pointerId);ventana.classList.add('arrastre');suprimir=true;
+      if(Math.abs(distancia)<7||Math.abs(distancia)<=Math.abs(ev.clientY-arrastre.y))return;
+      ventana.setPointerCapture(ev.pointerId);
+      ventana.classList.add('arrastre');suprimir=true;
     }
     x=arrastre.x+distancia;dibujar()
   });
   function soltar(ev){
     if(!arrastre||ev.pointerId!==arrastre.id)return;
+    // El botón recibe la captura táctil inicial. Al transferirla al carrusel
+    // su evento de pérdida se propaga hasta aquí, aunque el dedo siga abajo.
+    if(ev.type==='lostpointercapture'&&ev.target!==ventana)return;
     const distancia=x-arrastre.x;
+    const rapido=ev.timeStamp-arrastre.t<250;
+    const umbral=Math.min(rapido?24:44,paso*.14);
     let n=Math.round(x/paso);
-    if(suprimir&&Math.abs(distancia)>paso*.14&&Math.abs(distancia)<paso*.5)n=Math.round(arrastre.x/paso)+Math.sign(distancia);
+    if(suprimir&&ev.type==='pointerup'&&Math.abs(distancia)>=umbral&&Math.abs(distancia)<paso*.5){
+      n=Math.round(arrastre.x/paso)+Math.sign(distancia);
+    }
     ventana.classList.remove('arrastre');arrastre=null;
     if(Math.abs(n*paso-x)>.01)ajustar(n*paso);
-    setTimeout(()=>suprimir=false,30)
+    // El próximo pointerdown habilita los toques, sin abrir una ficha al soltar.
   }
   ['pointerup','pointercancel','lostpointercapture'].forEach(tipo=>ventana.addEventListener(tipo,soltar));
   ventana.addEventListener('wheel',ev=>{
